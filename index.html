@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inventory Search - Auto Parts</title>
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+}
+body{
+    background:#f3f4f6;
+    color:#111827;
+}
+header{
+    background:#dc2626;
+    color:white;
+    padding:24px 20px;
+    text-align:center;
+    box-shadow:0 2px 8px rgba(0,0,0,0.1);
+}
+header h1{
+    font-size:32px;
+    margin-bottom:4px;
+}
+header p{
+    opacity:0.9;
+    font-size:14px;
+}
+.search-section{
+    background:white;
+    padding:24px 20px;
+    box-shadow:0 1px 3px rgba(0,0,0,0.1);
+    position:sticky;
+    top:0;
+    z-index:10;
+}
+.search-controls{
+    max-width:1200px;
+    margin:0 auto;
+    display:flex;
+    gap:12px;
+    flex-wrap:wrap;
+}
+.search-controls input, .search-controls select{
+    padding:12px 16px;
+    border:2px solid #e5e7eb;
+    border-radius:8px;
+    font-size:16px;
+    transition:all 0.2s;
+}
+.search-controls input{
+    flex:1;
+    min-width:250px;
+}
+.search-controls select{
+    min-width:200px;
+    cursor:pointer;
+}
+.search-controls input:focus, .search-controls select:focus{
+    outline:none;
+    border-color:#dc2626;
+}
+.results-info{
+    max-width:1200px;
+    margin:16px auto 0;
+    font-size:14px;
+    color:#6b7280;
+}
+.container{
+    max-width:1200px;
+    margin:0 auto;
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(300px,1fr));
+    gap:20px;
+    padding:24px 20px;
+}
+.card{
+    background:white;
+    border-radius:12px;
+    padding:20px;
+    box-shadow:0 1px 3px rgba(0,0,0,0.1);
+    transition:all 0.2s;
+    border:1px solid #e5e7eb;
+}
+.card:hover{
+    box-shadow:0 4px 12px rgba(0,0,0,0.15);
+    transform:translateY(-2px);
+}
+.category{
+    display:inline-block;
+    background:#1f2937;
+    color:white;
+    padding:4px 12px;
+    border-radius:16px;
+    font-size:12px;
+    font-weight:500;
+    margin-bottom:12px;
+}
+.card h3{
+    font-size:16px;
+    color:#111827;
+    margin-bottom:12px;
+    line-height:1.4;
+    min-height:44px;
+}
+.sku{
+    color:#dc2626;
+    font-weight:600;
+    font-size:14px;
+    font-family:'Courier New', monospace;
+}
+.no-results{
+    text-align:center;
+    padding:60px 20px;
+    color:#6b7280;
+    grid-column:1/-1;
+}
+footer{
+    background:#1f2937;
+    color:#9ca3af;
+    text-align:center;
+    padding:20px;
+    margin-top:40px;
+    font-size:14px;
+}
+@media (max-width: 640px){
+    header h1{font-size:24px;}
+    .search-controls{flex-direction:column;}
+    .search-controls input, .search-controls select{width:100%;}
+}
+</style>
+</head>
+<body>
+<header>
+    <h1>Auto Parts Inventory</h1>
+    <p>Search by name, SKU, or filter by category</p>
+</header>
+
+<div class="search-section">
+    <div class="search-controls">
+        <input type="text" id="searchBox" placeholder="Search product name or SKU...">
+        <select id="categoryFilter">
+            <option value="all">All Categories</option>
+            <option value="Body Parts & Exterior">Body Parts & Exterior</option><option value="Lighting & Electrical">Lighting & Electrical</option>
+        </select>
+    </div>
+    <div class="results-info" id="resultsInfo">Showing 18 items</div>
+</div>
+
+<div class="container" id="productContainer"></div>
+
+<footer>
+    <p>&copy; 2026 Auto Parts Inventory. 18 products in stock.</p>
+</footer>
+
+<script>
+const products = [{"sku": "0001", "name": "HEADLENS BENZ W166 R", "cat": "lighting", "displayCat": "Lighting & Electrical"}, {"sku": "0002", "name": "HEADLENS BENZ W166 L", "cat": "lighting", "displayCat": "Lighting & Electrical"}, {"sku": "0003", "name": "HEADLENS BENZ GLE C292 2018 R", "cat": "lighting", "displayCat": "Lighting & Electrical"}, {"sku": "0004", "name": "HEADLENS BENZ GLE C292 2018 L", "cat": "lighting", "displayCat": "Lighting & Electrical"}, {"sku": "0005", "name": "HEADLENS BENZ GLE C167 2021 R", "cat": "lighting", "displayCat": "Lighting & Electrical"}, {"sku": "0006", "name": "HEADLENS BENZ GLE C167 2021 L", "cat": "lighting", "displayCat": "Lighting & Electrical"}, {"sku": "0007", "name": "HEADLENS BENZ GLE C167 2024 R", "cat": "lighting", "displayCat": "Lighting & Electrical"}, {"sku": "0008", "name": "HEADLENS BENZ GLE C167 2024 L", "cat": "lighting", "displayCat": "Lighting & Electrical"}, {"sku": "0009", "name": "WINDBREAKER PREMIO 1998 NYOKA", "cat": "body", "displayCat": "Body Parts & Exterior"}, {"sku": "0010", "name": "LOWER COVER AXELLA R", "cat": "body", "displayCat": "Body Parts & Exterior"}, {"sku": "0011", "name": "LOWER COVER AXELLA L", "cat": "body", "displayCat": "Body Parts & Exterior"}, {"sku": "0012", "name": "HEADLENS BENZ W176 2013&2016 R", "cat": "lighting", "displayCat": "Lighting & Electrical"}, {"sku": "0014", "name": "HEADLENS BENZ W176 2013&2016 L", "cat": "lighting", "displayCat": "Lighting & Electrical"}, {"sku": "0015", "name": "HEADLENS BENZ W176 2017&2018 R", "cat": "lighting", "displayCat": "Lighting & Electrical"}, {"sku": "0016", "name": "HEADLENS BENZ W176 2017&2018 L", "cat": "lighting", "displayCat": "Lighting & Electrical"}, {"sku": "0017", "name": "HEADLENS BENZ W177 R", "cat": "lighting", "displayCat": "Lighting & Electrical"}, {"sku": "0018", "name": "HEADLENS BENZ W177 L", "cat": "lighting", "displayCat": "Lighting & Electrical"}, {"sku": "0019", "name": "HEADLENS BENZ B W245 09&11 R", "cat": "lighting", "displayCat": "Lighting & Electrical"}];
+
+function renderProducts(items) {
+    const container = document.getElementById('productContainer');
+    const resultsInfo = document.getElementById('resultsInfo');
+    
+    resultsInfo.textContent = `Showing ${items.length} of 18 items`;
+    
+    if(items.length === 0) {
+        container.innerHTML = '<div class="no-results">No products found. Try a different search.</div>';
+        return;
+    }
+    
+    container.innerHTML = items.map(p => `
+        <div class="card" data-category="${p.displayCat}">
+            <div class="category">${p.displayCat}</div>
+            <h3>${p.name}</h3>
+            <div class="sku">SKU: ${p.sku}</div>
+        </div>
+    `).join('');
+}
+
+function filterProducts() {
+    const searchTerm = document.getElementById('searchBox').value.toLowerCase().trim();
+    const category = document.getElementById('categoryFilter').value;
+    
+    const filtered = products.filter(p => {
+        const matchesSearch = p.name.toLowerCase().includes(searchTerm) || 
+                             p.sku.toLowerCase().includes(searchTerm);
+        const matchesCategory = category === 'all' || p.displayCat === category;
+        return matchesSearch && matchesCategory;
+    });
+    
+    renderProducts(filtered);
+}
+
+document.getElementById('searchBox').addEventListener('input', filterProducts);
+document.getElementById('categoryFilter').addEventListener('change', filterProducts);
+
+// Initial render
+renderProducts(products);
+</script>
+
+</body>
+</html>
